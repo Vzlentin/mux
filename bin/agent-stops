@@ -46,16 +46,12 @@ def output(*command: str) -> str:
     """What the command prints, or nothing when it fails or is not installed."""
     if not shutil.which(command[0]):
         return ""
-    done = subprocess.run(
-        command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
-    )
+    done = subprocess.run(command, check=False, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     return "" if done.returncode else done.stdout
 
 
-def rex_stops(rex: subprocess.Popen) -> Iterator[Stop]:
-    with rex.stdin as script:
-        script.write(REX_SCRIPT)
-    for line in rex.stdout:
+def rex_stops(lines: Iterable[str]) -> Iterator[Stop]:
+    for line in lines:
         agent, _, resume = line.rstrip("\n").partition("\t")
         yield agent, resume
 
@@ -63,12 +59,7 @@ def rex_stops(rex: subprocess.Popen) -> Iterator[Stop]:
 def herdr_ask(path: str, method: str, params: dict) -> Iterator[dict]:
     with socket.socket(socket.AF_UNIX) as stream:
         stream.connect(path)
-        stream.sendall(
-            json.dumps(
-                {"id": "agent-stops", "method": method, "params": params}
-            ).encode()
-            + b"\n"
-        )
+        stream.sendall(json.dumps({"id": "agent-stops", "method": method, "params": params}).encode() + b"\n")
         with stream.makefile() as lines:
             for line in lines:
                 reply = json.loads(line)
@@ -87,31 +78,14 @@ def herdr_agents(path: str) -> list[dict]:
 def herdr_stops(path: str) -> Iterator[Stop]:
     while True:
         # A status subscription names its pane, so each new agent needs a new subscription.
-        panes = [
-            {"type": "pane.agent_status_changed", "pane_id": agent["pane_id"]}
-            for agent in herdr_agents(path)
-        ]
-        for event in herdr_ask(
-            path,
-            "events.subscribe",
-            {"subscriptions": [{"type": "pane.agent_detected"}, *panes]},
-        ):
+        panes = [{"type": "pane.agent_status_changed", "pane_id": agent["pane_id"]} for agent in herdr_agents(path)]
+        for event in herdr_ask(path, "events.subscribe", {"subscriptions": [{"type": "pane.agent_detected"}, *panes]}):
             if event.get("event") in ("pane.agent_detected", "pane_agent_detected"):
                 break
             data = event.get("data") or {}
             if data.get("agent_status") in ("idle", "done", "blocked"):
-                found = next(
-                    (
-                        agent
-                        for agent in herdr_agents(path)
-                        if agent["pane_id"] == data["pane_id"]
-                    ),
-                    {},
-                )
-                yield (
-                    found.get("agent") or data.get("agent") or "",
-                    (found.get("agent_session") or {}).get("value", ""),
-                )
+                found = next((agent for agent in herdr_agents(path) if agent["pane_id"] == data["pane_id"]), {})
+                yield found.get("agent") or data.get("agent") or "", (found.get("agent_session") or {}).get("value", "")
 
 
 def forward(stops: Iterable[Stop], out: queue.Queue) -> None:
@@ -130,13 +104,8 @@ def main() -> None:
     sources, rex = [], None
     try:
         if output("rex", "whoami", "--autostart=false"):
-            rex = subprocess.Popen(
-                ["rex", "do", "-", "--all"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                text=True,
-            )
-            sources.append(rex_stops(rex))
+            rex = subprocess.Popen(["rex", "do", "-e", REX_SCRIPT, "--all"], stdout=subprocess.PIPE, text=True)
+            sources.append(rex_stops(rex.stdout or ()))
         herdr = json.loads(output("herdr", "status", "server", "--json") or "{}")
         if herdr.get("running"):
             sources.append(herdr_stops(herdr["socket"]))
