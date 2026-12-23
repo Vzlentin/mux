@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hook on each prompt of agy. `/retrofork [<focus>]` forks the conversation into a pane beside it, where the retro
 skill runs. The hook denies that prompt, so the model of this conversation never sees it."""
+
 import json
 import re
 import subprocess
@@ -14,8 +15,13 @@ def fork(conversation, cwd):
         ("session/fork", {"sessionId": conversation, "cwd": cwd, "mcpServers": []}),
     ]
     with subprocess.Popen(["agy", "acp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=cwd) as server:
+        assert server.stdin and server.stdout
         for number, (method, params) in enumerate(requests):
-            print(json.dumps({"jsonrpc": "2.0", "id": number, "method": method, "params": params}), file=server.stdin, flush=True)
+            print(
+                json.dumps({"jsonrpc": "2.0", "id": number, "method": method, "params": params}),
+                file=server.stdin,
+                flush=True,
+            )
             # The server also sends notifications, which have no ID.
             reply = next((m for m in map(json.loads, server.stdout) if m.get("id") == number), {})
             if "result" not in reply:

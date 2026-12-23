@@ -1,6 +1,6 @@
 {
-  "name": "mux",
-  "version": "0.1.0",
-  "description": "/retrofork forks the session into a pane beside it for a retro, ctrl+g edits the prompt in a pane beside Claude",
-  "license": "MIT"
+	"name": "mux",
+	"version": "0.1.0",
+	"description": "/retrofork forks the session into a pane beside it for a retro, ctrl+g edits the prompt in a pane beside Claude",
+	"license": "MIT"
 }
