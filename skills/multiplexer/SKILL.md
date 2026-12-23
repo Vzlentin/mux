@@ -10,6 +10,7 @@ description: "Open panes or tabs, and list, read, message, or close other panes 
 ```sh
 $MULTIPLEXER side -- <argv...>    # open a pane beside you, print its ID
 $MULTIPLEXER tab -- <argv...>     # open a tab, print the ID of its pane
+$MULTIPLEXER edit <argv...>       # open the user's editor on a file beside you, wait until he quits
 $MULTIPLEXER ls                   # list the panes near you: ID, tab, name
 $MULTIPLEXER read <id> [lines]    # print the end of a pane's output
 $MULTIPLEXER send <id> <text>     # type text into a pane and press enter

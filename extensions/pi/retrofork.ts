@@ -1,10 +1,10 @@
 /**
  * `/retrofork [<prompt>]`: forks this session into a new Pi in a pane beside it, where the retro skill runs, with the
- * prompt as its focus. The focus stays in this pane. `MULTIPLEXER`, or `mux` when unset, opens the pane.
+ * prompt as its focus. The focus stays in this pane.
  */
 import { existsSync, statSync } from "node:fs";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { placePane } from "../lib/pane.ts";
+import { mux } from "./mux.ts";
 
 /** The message that starts the retro in the fork. */
 const RETRO = "/skill:retro";
@@ -27,16 +27,20 @@ async function retrofork(pi: ExtensionAPI, args: string, ctx: ExtensionContext):
 		return;
 	}
 
-	const prompt = args.trim();
-	const message = prompt === "" ? RETRO : `${RETRO} ${prompt}`;
-	const argv = [...piCommand(), "--fork", file, message];
+	const message = `${RETRO} ${args}`.trim();
+	const fork = ["env", ...agentDir(), ...piCommand(), "--fork", file, message];
+	const placed = await mux(pi, ["side", "--", ...fork], { cwd: ctx.cwd });
 
-	try {
-		// Pass `PI_CODING_AGENT_DIR` so the fork finds the same sessions and settings.
-		await placePane(pi, "side", argv, { cwd: ctx.cwd, env: ["PI_CODING_AGENT_DIR"] });
-	} catch (error) {
-		ctx.ui.notify(`/retrofork: ${error instanceof Error ? error.message : String(error)}`, "error");
+	if (placed.code !== 0) {
+		ctx.ui.notify(`/retrofork: ${placed.stderr.trim() || `exit code ${placed.code}`}`, "error");
 	}
+}
+
+/** The assignment that makes the fork find the same sessions and settings, when this Pi has its own folder. */
+function agentDir(): string[] {
+	const dir = process.env.PI_CODING_AGENT_DIR;
+
+	return dir ? [`PI_CODING_AGENT_DIR=${dir}`] : [];
 }
 
 /** The words that start this Pi: its Node and its script, or its binary alone when Pi runs without a script. */

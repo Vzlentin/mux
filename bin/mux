@@ -9,6 +9,7 @@ usage() {
     cat >&2 <<'USAGE'
 Usage:
   mux (side | tab) [--focus] -- <argv...>   open a pane, print its ID
+  mux edit <argv...>                        run $EDITOR on argv in a pane beside, wait for it
   mux ls                                    list panes: ID, tab, name
   mux read <id> [lines]                     print the end of its output (default 100)
   mux send <id> <text>                      type text and press enter
@@ -41,6 +42,29 @@ shell_quote_exec() {
         cmd+=" $out"
     done
     printf '%s' "$cmd"
+}
+
+# The pane of edit: $1 gets the exit code of the editor, the other words are its arguments. A pane that closes hangs up.
+# The rename keeps the reader from a file with no code in it yet.
+EDIT='status=$1; shift
+finish() { printf "%s\n" "$1" > "$status.tmp"; mv "$status.tmp" "$status"; exit "$1"; }
+trap "finish 129" HUP
+trap "finish 143" TERM
+${VISUAL:-${EDITOR:-vi}} "$@"
+finish $?'
+
+edit_beside() {
+    local name environment=()
+    for name in VISUAL EDITOR; do
+        environment+=("$name=${!name:-}")
+    done
+    edit_dir=$(mktemp -d)
+    trap 'rm -rf "$edit_dir"' EXIT
+    "${backend}_place" side true env "${environment[@]}" sh -c "$EDIT" mux-edit "$edit_dir/status" "$@" >/dev/null
+    until [ -e "$edit_dir/status" ]; do
+        sleep 0.15
+    done
+    exit "$(cat "$edit_dir/status")"
 }
 
 rex_place() {
@@ -136,6 +160,10 @@ case "$command" in
         [ $# -ge 2 ] && [ "$1" = -- ] || usage
         shift
         "${backend}_place" "$command" "$focus" "$@"
+        ;;
+    edit)
+        [ $# -ge 1 ] || usage
+        edit_beside "$@"
         ;;
     ls)
         [ $# -eq 0 ] || usage

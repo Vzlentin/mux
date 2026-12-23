@@ -7,6 +7,6 @@
 	"license": "MIT",
 	"keywords": ["pi-package"],
 	"pi": {
-		"extensions": ["./extensions/retrofork.ts", "./extensions/sideprompt.ts"]
+		"extensions": ["./extensions/pi/retrofork.ts", "./extensions/pi/sideprompt.ts"]
 	}
 }
