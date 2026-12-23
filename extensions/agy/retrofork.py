@@ -30,7 +30,9 @@ def retrofork(event, focus):
     try:
         copy = fork(event["session_id"], event["cwd"])
         mux = os.environ.get("MULTIPLEXER", "").split() or ["mux"]
-        command = ["agy", "--conversation", copy, "--prompt-interactive", f"/retro {focus}".strip()]
+        # The log of the copy starts at the fork, so the retro gets the ID of the original.
+        retro = f"/retro {event['session_id']} {focus}".strip()
+        command = ["agy", "--conversation", copy, "--prompt-interactive", retro]
         subprocess.run([*mux, "side", "--", *command], cwd=event["cwd"], capture_output=True, text=True, check=True)
     except subprocess.CalledProcessError as error:
         return f"/retrofork: {error.stderr.strip() or error}"
