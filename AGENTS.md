@@ -1,0 +1,5 @@
+- Everything here may use `mux`. `mux` uses nothing else here, and `recall` knows only the lines that `mux watch` prints.
+- Only the `rex_*` and `herdr_*` functions of `bin/mux` name a multiplexer. A new verb needs both.
+- The repo is public. Client names and private words go in `~/.config/recall/spaces.toml`, never in code, tests or examples.
+- The split in `recall/spaces.py` is a promise to clients. In doubt, a session stays on its machine. Run `python3 -m unittest discover -s recall/tests` after each change.
+- `recall` stores raw lines only. No summaries, no categories, no model calls.

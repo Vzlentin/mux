@@ -1,0 +1,12 @@
+{
+	"name": "mux",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "One command for the panes of Rex and Herdr, and what is built on it",
+	"license": "MIT",
+	"keywords": ["pi-package"],
+	"pi": {
+		"extensions": ["./extensions/retrofork.ts", "./extensions/sideprompt.ts"]
+	}
+}
