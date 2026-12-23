@@ -13,7 +13,6 @@ Usage:
   mux read <id> [lines]                     print the end of its output (default 100)
   mux send <id> <text>                      type text and press enter
   mux close <id>                            close it
-  mux watch                                 print a line each time an agent stops: agent, session
 USAGE
     exit 2
 }
@@ -72,63 +71,6 @@ rex_close() {
     rex block close "$1"
 }
 
-# Agents report their state (OSC 7501) and how to resume them (OSC 7577).
-rex_watch() {
-    exec rex do - --all 2>/dev/null <<'LUA'
-local names = { ["claude-code"] = "claude", antigravity = "agy" }
-local uuid = ("%x"):rep(8) .. ("%-" .. ("%x"):rep(4)):rep(3) .. "%-" .. ("%x"):rep(12)
-rex.on("terminal.program_status_changed", function(ctx, ev)
-    local record = ev.record or {}
-    if not record.app or record.state == "working" then
-        return
-    end
-    local reply = rex.call("block.method", {
-        session_id = ctx.session_id, block_id = ctx.block_id, method = "program_resume_records", args = {},
-    })
-    local session = ""
-    for _, resume in ipairs((reply or {}).records or {}) do
-        session = table.concat(resume.command or {}, " "):match(uuid) or session
-    end
-    print((names[record.app] or record.app) .. "\t" .. session)
-end)
-LUA
-}
-
-# A status subscription names its pane, so each new agent needs a new subscription.
-herdr_watch() {
-    exec python3 -u - "$(herdr status server --json | jq -er .socket)" <<'PY'
-import json, re, socket, sys
-
-NAMES = {"claude-code": "claude", "antigravity": "agy", "antigravity-cli": "agy"}
-UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-
-
-def ask(method, params):
-    stream = socket.socket(socket.AF_UNIX)
-    stream.connect(sys.argv[1])
-    stream.sendall(json.dumps({"id": "watch", "method": method, "params": params}).encode() + b"\n")
-    return stream.makefile()
-
-
-def agents():
-    return json.loads(ask("agent.list", {}).readline())["result"]["agents"]
-
-
-while True:
-    panes = [{"type": "pane.agent_status_changed", "pane_id": agent["pane_id"]} for agent in agents()]
-    for line in ask("events.subscribe", {"subscriptions": [{"type": "pane.agent_detected"}, *panes]}):
-        event = json.loads(line)
-        if event.get("event") in ("pane.agent_detected", "pane_agent_detected"):
-            break
-        data = event.get("data") or {}
-        if data.get("agent_status") in ("idle", "done", "blocked"):
-            found = next((a for a in agents() if a["pane_id"] == data["pane_id"]), {})
-            ids = UUID.findall((found.get("agent_session") or {}).get("value", ""))
-            name = found.get("agent") or data.get("agent") or ""
-            print(NAMES.get(name, name), ids[-1] if ids else "", sep="\t")
-PY
-}
-
 herdr_place() {
     local placement=$1 focus=$2
     shift 2
@@ -170,18 +112,6 @@ herdr_close() {
 [ $# -ge 1 ] || usage
 command=$1
 shift
-
-# Watching needs no pane of its own, so it also runs in a service, for each server that runs.
-if [ "$command" = watch ]; then
-    [ $# -eq 0 ] || usage
-    trap 'kill $(jobs -p) 2>/dev/null' EXIT
-    if rex whoami --autostart=false >/dev/null 2>&1; then rex_watch & fi
-    if herdr status server --json 2>/dev/null | jq -e .running >/dev/null; then herdr_watch & fi
-    [ -n "$(jobs -p)" ] || die "neither Rex nor Herdr runs"
-    # The end of one server ends the watch, so that a service starts it again with what runs then.
-    wait -n
-    exit
-fi
 
 # Herdr panes inherit REX_BLOCK when Herdr runs inside Rex, so check Herdr first.
 if [ -n "${HERDR_ENV:-}" ]; then

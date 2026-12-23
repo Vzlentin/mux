@@ -8,8 +8,9 @@ name=recall
 
 mkdir -p "$bin"
 ln -sfn "$here/bin/mux" "$bin/mux"
+ln -sfn "$here/bin/agent-stops" "$bin/agent-stops"
 ln -sfn "$here/recall/recall.py" "$bin/recall"
-echo "linked mux and recall in $bin"
+echo "linked mux, agent-stops and recall in $bin"
 
 if [ ! -f "$HOME/.config/recall/store" ]; then
     echo "no ~/.config/recall/store, so no service: see recall/README.md"
@@ -18,7 +19,7 @@ fi
 
 # A service starts with an almost empty PATH, so it gets the folders of the tools that it runs.
 path="$bin"
-for tool in bash python3 jq rex herdr direnv ssh; do
+for tool in bash python3 rex herdr direnv ssh; do
     if found=$(command -v "$tool"); then
         path="$path:$(dirname "$found")"
     fi
@@ -39,7 +40,7 @@ if [ "$(uname)" = Darwin ]; then
   <array>
     <string>$(command -v bash)</string>
     <string>-c</string>
-    <string>mux watch | recall follow</string>
+    <string>agent-stops | recall follow</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict><key>PATH</key><string>$path</string></dict>
@@ -66,7 +67,7 @@ Description=recall: index each agent session when its agent stops
 
 [Service]
 Environment="PATH=$path"
-ExecStart=/bin/bash -c 'mux watch | recall follow'
+ExecStart=/bin/bash -c 'agent-stops | recall follow'
 Restart=always
 RestartSec=30
 UMask=0077

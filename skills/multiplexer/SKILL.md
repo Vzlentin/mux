@@ -14,13 +14,11 @@ $MULTIPLEXER ls                   # list the panes near you: ID, tab, name
 $MULTIPLEXER read <id> [lines]    # print the end of a pane's output
 $MULTIPLEXER send <id> <text>     # type text into a pane and press enter
 $MULTIPLEXER close <id>           # close a pane
-$MULTIPLEXER watch                # print a line each time an agent stops: agent, session
 ```
 
 - `side` and `tab` keep the focus here. Put `--focus` before `--` to move it.
 - The new pane starts in `$PWD` and closes when its command exits. To keep the output of a short command, run it in a shell that stays open.
 - A pane does not always get your environment. Prefix `<argv...>` with `env NAME=value` for each variable the program needs.
-- `watch` runs until you stop it, and covers every session, not only yours.
 - `read` a pane before you `send` to it. The text goes to the program that runs there, such as a shell, an editor or an agent.
 
 ## Everything else

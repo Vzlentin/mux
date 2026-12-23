@@ -1,5 +1,5 @@
-- Everything here may use `mux`. `mux` uses nothing else here, and `recall` knows only the lines that `mux watch` prints.
-- Only the `rex_*` and `herdr_*` functions of `bin/mux` name a multiplexer. A new verb needs both.
+- Everything here may use `mux`. `mux` uses nothing else here, and `recall` knows only the lines that `agent-stops` prints.
+- Only the `rex_*` and `herdr_*` functions of `bin/mux`, and `bin/agent-stops`, name a multiplexer. A new verb needs both.
 - The repo is public. Client names go in the `.envrc` of the client folder, never in code, tests or examples.
 - The split in `recall/stores.py` is a promise to clients. In doubt, a session stays on its machine. Run `python3 -m unittest discover -s recall/tests` after each change.
 - `recall` stores raw lines only. No summaries, no categories, no model calls.
