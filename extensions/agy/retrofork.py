@@ -42,5 +42,5 @@ def retrofork(event, focus):
 
 
 event = json.load(sys.stdin)
-if command := re.fullmatch(r"/(?:mux:)?retrofork(?:\s+(.*))?", event["prompt"].strip(), re.DOTALL):
+if command := re.fullmatch(r"/retrofork(?:\s+(.*))?", event["prompt"].strip(), re.DOTALL):
     print(json.dumps({"decision": "deny", "reason": retrofork(event, command[1] or "")}))
