@@ -9,7 +9,7 @@ mux edit notes.md             open $EDITOR beside this pane and wait for it
 mux ls | read | send | close  look at the other panes and use them
 ```
 
-Scripts call it through `$MULTIPLEXER`, the way they call `$EDITOR`. It finds the multiplexer it runs in.
+It finds the multiplexer it runs in, so scripts can call it in both.
 
 | | |
 |---|---|

@@ -4,7 +4,6 @@
  */
 import { existsSync, statSync } from "node:fs";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { mux } from "./mux.ts";
 
 /** The message that starts the retro in the fork. */
 const RETRO = "/skill:retro";
@@ -29,7 +28,7 @@ async function retrofork(pi: ExtensionAPI, args: string, ctx: ExtensionContext):
 
 	const message = `${RETRO} ${args}`.trim();
 	const fork = ["env", ...agentDir(), ...piCommand(), "--fork", file, message];
-	const placed = await mux(pi, ["side", "--", ...fork], { cwd: ctx.cwd });
+	const placed = await pi.exec("mux", ["side", "--", ...fork], { cwd: ctx.cwd });
 
 	if (placed.code !== 0) {
 		ctx.ui.notify(`/retrofork: ${placed.stderr.trim() || `exit code ${placed.code}`}`, "error");

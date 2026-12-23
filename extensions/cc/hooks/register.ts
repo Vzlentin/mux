@@ -46,7 +46,7 @@ async function retrofork($: EngineInterface, focus: string): Promise<string> {
   const config = await $.env.get("CLAUDE_CONFIG_DIR");
   const env = config ? [`CLAUDE_CONFIG_DIR=${config}`] : [];
   const fork = ["claude", "--resume", await $.session.id(), "--fork-session", `/retro ${focus}`.trim()];
-  const placed = await $.process.run([...(await mux($)), "side", "--", "env", ...env, ...fork]);
+  const placed = await $.process.run(["mux", "side", "--", "env", ...env, ...fork]);
 
   return placed.exitCode === 0
     ? "The retro runs in the pane beside this one"
@@ -65,7 +65,7 @@ async function sideprompt($: EngineInterface): Promise<void> {
     await $.fs.write(file, stash);
     await $.prompt.fill({ text: "" });
 
-    const edit = $.process.spawn({ argv: [...(await mux($)), "edit", file] });
+    const edit = $.process.spawn({ argv: ["mux", "edit", file] });
     const end = await Promise.race([reclaimed, finish(edit)]);
 
     if (end === "reclaimed") {
@@ -94,11 +94,4 @@ async function finish(edit: ReturnType<EngineInterface["process"]["spawn"]>) {
     if (piece.done) return { code: piece.value.code, stderr };
     if (piece.value.stream === "stderr") stderr += piece.value.text;
   }
-}
-
-/** The words of `MULTIPLEXER`, or `mux` when unset. */
-async function mux($: EngineInterface): Promise<string[]> {
-  const words = ((await $.env.get("MULTIPLEXER")) ?? "").split(/\s+/u).filter((word) => word !== "");
-
-  return words.length > 0 ? words : ["mux"];
 }

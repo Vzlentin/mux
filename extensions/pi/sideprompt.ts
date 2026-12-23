@@ -9,7 +9,6 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { mux } from "./mux.ts";
 
 /** Why an edit ended before its pane: a second `ctrl+g` gives the kept prompt back, the end of the session leaves the box. */
 type End = "reclaim" | "shutdown";
@@ -57,7 +56,7 @@ async function sideprompt(pi: ExtensionAPI, ctx: ExtensionContext, signal: Abort
 	await writeFile(file, stash);
 	ctx.ui.setEditorText("");
 
-	const edit = await mux(pi, ["edit", file], { cwd: ctx.cwd, signal });
+	const edit = await pi.exec("mux", ["edit", file], { cwd: ctx.cwd, signal });
 	const end: End | undefined = signal.reason;
 
 	if (end === "reclaim") {

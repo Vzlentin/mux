@@ -2,7 +2,6 @@
 """Hook on each prompt of agy. `/retrofork [<focus>]` forks the conversation into a pane beside it, where the retro
 skill runs. The hook denies that prompt, so the model of this conversation never sees it."""
 import json
-import os
 import re
 import subprocess
 import sys
@@ -29,11 +28,10 @@ def retrofork(event, focus):
     """Opens the fork in a pane and returns the line to show."""
     try:
         copy = fork(event["session_id"], event["cwd"])
-        mux = os.environ.get("MULTIPLEXER", "").split() or ["mux"]
         # The log of the copy starts at the fork, so the retro gets the ID of the original.
         retro = f"/retro {event['session_id']} {focus}".strip()
         command = ["agy", "--conversation", copy, "--prompt-interactive", retro]
-        subprocess.run([*mux, "side", "--", *command], cwd=event["cwd"], capture_output=True, text=True, check=True)
+        subprocess.run(["mux", "side", "--", *command], cwd=event["cwd"], capture_output=True, text=True, check=True)
     except subprocess.CalledProcessError as error:
         return f"/retrofork: {error.stderr.strip() or error}"
     except (OSError, RuntimeError) as error:

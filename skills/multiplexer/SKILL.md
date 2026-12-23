@@ -5,16 +5,16 @@ description: "Open panes or tabs, and list, read, message, or close other panes 
 
 # Multiplexer
 
-`MULTIPLEXER` names a command that works the same way in every multiplexer, as `EDITOR` does for editors:
+`mux` works the same way in Rex and Herdr:
 
 ```sh
-$MULTIPLEXER side -- <argv...>    # open a pane beside you, print its ID
-$MULTIPLEXER tab -- <argv...>     # open a tab, print the ID of its pane
-$MULTIPLEXER edit <argv...>       # open the user's editor on a file beside you, wait until he quits
-$MULTIPLEXER ls                   # list the panes near you: ID, tab, name
-$MULTIPLEXER read <id> [lines]    # print the end of a pane's output
-$MULTIPLEXER send <id> <text>     # type text into a pane and press enter
-$MULTIPLEXER close <id>           # close a pane
+mux side -- <argv...>    # open a pane beside you, print its ID
+mux tab -- <argv...>     # open a tab, print the ID of its pane
+mux edit <argv...>       # open the user's editor on a file beside you, wait until he quits
+mux ls                   # list the panes near you: ID, tab, name
+mux read <id> [lines]    # print the end of a pane's output
+mux send <id> <text>     # type text into a pane and press enter
+mux close <id>           # close a pane
 ```
 
 - `side` and `tab` keep the focus here. Put `--focus` before `--` to move it.
@@ -24,7 +24,7 @@ $MULTIPLEXER close <id>           # close a pane
 
 ## Everything else
 
-To wait for a program, press single keys, arrange panes, or work in another session or on another machine, use the guide that the multiplexer prints. Use it for the actions above too when `MULTIPLEXER` is unset or its command lacks one of them.
+To wait for a program, press single keys, arrange panes, or work in another session or on another machine, use the guide that the multiplexer prints. Use it for the actions above too when `mux` is not installed or lacks one of them.
 
 - `HERDR_ENV` is set: run `herdr --skill`.
 - `REX_BLOCK` is set: run `rex skill show`.
