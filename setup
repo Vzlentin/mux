@@ -11,14 +11,14 @@ ln -sfn "$here/bin/mux" "$bin/mux"
 ln -sfn "$here/recall/recall.py" "$bin/recall"
 echo "linked mux and recall in $bin"
 
-if [ ! -f "$HOME/.config/recall/spaces.toml" ]; then
-    echo "no ~/.config/recall/spaces.toml, so no service: see recall/README.md"
+if [ ! -f "$HOME/.config/recall/store" ]; then
+    echo "no ~/.config/recall/store, so no service: see recall/README.md"
     exit
 fi
 
 # A service starts with an almost empty PATH, so it gets the folders of the tools that it runs.
 path="$bin"
-for tool in bash python3 jq rex herdr; do
+for tool in bash python3 jq rex herdr direnv ssh; do
     if found=$(command -v "$tool"); then
         path="$path:$(dirname "$found")"
     fi

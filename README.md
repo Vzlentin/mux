@@ -29,6 +29,6 @@ npx skills add Vzlentin/mux -g -a pi -s multiplexer -y
 
 `setup` links `mux` and `recall`. The other two lines add the Pi extensions and the skill, skip them if you don't need them.
 
-It needs `jq` and Python 3.11. `mux watch` needs Bash 5, which macOS doesn't ship.
+It needs `jq` and Python 3.11. `recall` needs [direnv](https://direnv.net) to send sessions to a server. `mux watch` needs Bash 5, which macOS doesn't ship.
 
 `/retrofork` needs a skill named `retro`, which is not in this repo.
