@@ -6,7 +6,15 @@
 	"description": "One command for the panes of Rex and Herdr, and what is built on it",
 	"license": "MIT",
 	"keywords": ["pi-package"],
+	"scripts": {
+		"typecheck": "tsc -p ."
+	},
 	"pi": {
 		"extensions": ["./extensions/pi/retrofork.ts", "./extensions/pi/sideprompt.ts"]
+	},
+	"devDependencies": {
+		"@earendil-works/pi-coding-agent": "1.11.0",
+		"@types/node": "22.19.7",
+		"typescript": "5.9.3"
 	}
 }
