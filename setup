@@ -1,12 +1,25 @@
 #!/usr/bin/env bash
-# Links the commands into ~/.local/bin.
+# Links mux into ~/.local/bin, and the skills into the folders where the agents look for them.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-bin="$HOME/.local/bin"
 
-mkdir -p "$bin"
-ln -sfn "$here/bin/mux" "$bin/mux"
-ln -sfn "$here/bin/agent-stops" "$bin/agent-stops"
-ln -sfn "$here/recall/recall.py" "$bin/recall"
-echo "linked mux, agent-stops and recall in $bin"
+link() {
+    mkdir -p "$(dirname "$2")"
+    if [ -d "$2" ] && [ ! -L "$2" ]; then
+        echo "$2 is a folder, not a link: remove it and run setup again" >&2
+        exit 1
+    fi
+    ln -sfn "$1" "$2"
+}
+
+link "$here/bin/mux" "$HOME/.local/bin/mux"
+for skill in "$here"/skills/*/; do
+    name=$(basename "$skill")
+    link "${skill%/}" "$HOME/.agents/skills/$name"
+    # Claude Code does not read ~/.agents/skills.
+    if [ -d "$HOME/.claude" ]; then
+        link "${skill%/}" "$HOME/.claude/skills/$name"
+    fi
+done
+echo "linked mux and its skills"

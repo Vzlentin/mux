@@ -14,10 +14,9 @@ It finds the multiplexer it runs in, so scripts can call it in both.
 | | |
 |---|---|
 | `bin/mux` | the command |
-| `bin/agent-stops` | prints a line each time an agent stops in Rex or Herdr: agent, session |
 | `skills/multiplexer` | tells agents how to use it |
+| `skills/retro` | looks back on a session and proposes changes to the agent's environment |
 | `extensions/pi`, `cc`, `agy` | `/retrofork` and sideprompt for Pi, Claude Code and Antigravity |
-| [`recall`](recall/README.md) | search everything that was said in any agent session |
 
 `/retrofork [focus]` forks the session into a pane beside it and runs the `retro` skill there. Sideprompt opens the prompt in `$EDITOR` in a pane beside the agent, and puts the text back in the box when you quit. You can scroll through the conversation meanwhile.
 
@@ -34,12 +33,9 @@ git clone https://github.com/Vzlentin/mux && ./mux/setup
 pi install https://github.com/Vzlentin/mux
 ln -s "$PWD/mux/extensions/cc" ~/.claude/skills/mux
 agy plugin install ./mux/extensions/agy
-npx skills add Vzlentin/mux -g -a pi -s multiplexer -y
 ```
 
-`setup` links `mux`, `agent-stops` and `recall`. The other lines add the extensions for Pi, Claude Code and Antigravity, and the skill. Skip the ones you don't need.
-
-`./mux/recall/service` keeps the index of `recall` up to date. Read [its README](recall/README.md) first if some sessions must go to a server.
+`setup` links `mux`, and the skills into `~/.agents/skills` and `~/.claude/skills`. The other lines add the extensions for Pi, Claude Code and Antigravity. Skip the ones you don't need.
 
 Sideprompt needs `ctrl+g` to be free in Pi, in `~/.pi/agent/keybindings.json`:
 
@@ -50,6 +46,4 @@ Sideprompt needs `ctrl+g` to be free in Pi, in `~/.pi/agent/keybindings.json`:
 
 In Antigravity it needs `"editor": "mux edit"` in `~/.gemini/antigravity-cli/settings.json`.
 
-`mux` needs `jq`, the rest needs Python 3.11. `recall` needs [direnv](https://direnv.net) to send sessions to a server.
-
-`/retrofork` needs a skill named `retro`, which is not in this repo. Claude Code looks for it in `~/.claude/skills`, the other two in `~/.agents/skills`.
+`mux` needs `jq`, the extension for Antigravity and the `retro` skill need Python 3.11. `retro` finds a session by topic with [recall](https://github.com/Vzlentin/recall) when it is installed.
