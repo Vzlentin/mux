@@ -1,82 +1,12 @@
 #!/usr/bin/env bash
-# Links the commands into ~/.local/bin. Installs the service of recall when recall is configured.
+# Links the commands into ~/.local/bin.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 bin="$HOME/.local/bin"
-name=recall
 
 mkdir -p "$bin"
 ln -sfn "$here/bin/mux" "$bin/mux"
 ln -sfn "$here/bin/agent-stops" "$bin/agent-stops"
 ln -sfn "$here/recall/recall.py" "$bin/recall"
 echo "linked mux, agent-stops and recall in $bin"
-
-if [ ! -f "$HOME/.config/recall/store" ]; then
-    echo "no ~/.config/recall/store, so no service: see recall/README.md"
-    exit
-fi
-
-# A service starts with an almost empty PATH, so it gets the folders of the tools that it runs.
-path="$bin"
-for tool in bash python3 rex herdr direnv ssh; do
-    if found=$(command -v "$tool"); then
-        path="$path:$(dirname "$found")"
-    fi
-done
-path="$path:/usr/bin:/bin"
-mkdir -p -m 700 "$HOME/.local/state/recall"
-
-if [ "$(uname)" = Darwin ]; then
-    label="local.$name"
-    plist="$HOME/Library/LaunchAgents/$label.plist"
-    cat > "$plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>$label</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>$(command -v bash)</string>
-    <string>-c</string>
-    <string>agent-stops | recall follow</string>
-  </array>
-  <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>$path</string></dict>
-  <key>KeepAlive</key><true/>
-  <key>RunAtLoad</key><true/>
-  <key>ThrottleInterval</key><integer>30</integer>
-  <key>Umask</key><integer>63</integer>
-  <key>StandardErrorPath</key><string>$HOME/.local/state/recall/service.log</string>
-</dict>
-</plist>
-PLIST
-    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
-    # launchd needs a moment to forget the old one.
-    for _ in 1 2 3 4 5; do
-        launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null && break
-        sleep 1
-    done
-    launchctl print "gui/$(id -u)/$label" >/dev/null
-else
-    mkdir -p "$HOME/.config/systemd/user"
-    cat > "$HOME/.config/systemd/user/$name.service" <<UNIT
-[Unit]
-Description=recall: index each agent session when its agent stops
-
-[Service]
-Environment="PATH=$path"
-ExecStart=/bin/bash -c 'agent-stops | recall follow'
-Restart=always
-RestartSec=30
-UMask=0077
-
-[Install]
-WantedBy=default.target
-UNIT
-    systemctl --user daemon-reload
-    systemctl --user enable --quiet "$name"
-    systemctl --user restart "$name"
-fi
-echo "started the $name service"

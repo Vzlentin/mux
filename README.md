@@ -39,6 +39,8 @@ npx skills add Vzlentin/mux -g -a pi -s multiplexer -y
 
 `setup` links `mux`, `agent-stops` and `recall`. The other lines add the extensions for Pi, Claude Code and Antigravity, and the skill. Skip the ones you don't need.
 
+`./mux/recall/service` keeps the index of `recall` up to date. Read [its README](recall/README.md) first if some sessions must go to a server.
+
 Sideprompt needs `ctrl+g` to be free in Pi, in `~/.pi/agent/keybindings.json`:
 
 ```json
