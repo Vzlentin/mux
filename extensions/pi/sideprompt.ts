@@ -1,7 +1,7 @@
 /**
- * Sideprompt, the shortcut `ctrl+shift+g`: it opens the editor of the user on the prompt in a pane beside Pi, and moves
+ * Sideprompt, the shortcut `ctrl+g`: it opens the editor of the user on the prompt in a pane beside Pi, and moves
  * the focus there. Pi keeps the prompt and clears the box. When the editor exits with 0, the edited text goes in the
- * box. When the editor fails or the pane closes, the kept prompt goes back in the box. A second `ctrl+shift+g` while
+ * box. When the editor fails or the pane closes, the kept prompt goes back in the box. A second `ctrl+g` while
  * the pane is open opens no pane: it ends the wait and puts the kept prompt back, so a pane that wrote no code, such as
  * one killed with `kill -9`, does not hold the prompt. The prompt file stays for an editor that is still open.
  */
@@ -11,17 +11,17 @@ import { join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { mux } from "./mux.ts";
 
-/** Why an edit ended before its pane: a second `ctrl+shift+g` gives the kept prompt back, the end of the session leaves the box. */
+/** Why an edit ended before its pane: a second `ctrl+g` gives the kept prompt back, the end of the session leaves the box. */
 type End = "reclaim" | "shutdown";
 
-/** Registers the shortcut `ctrl+shift+g`. */
+/** Registers the shortcut `ctrl+g`. */
 export default function sidepromptExtension(pi: ExtensionAPI): void {
-	// The edit that is open. A second `ctrl+shift+g` and the end of the session abort it, with an `End` as the reason.
+	// The edit that is open. A second `ctrl+g` and the end of the session abort it, with an `End` as the reason.
 	let open: AbortController | undefined;
 
 	pi.on("session_shutdown", () => open?.abort("shutdown" satisfies End));
 
-	pi.registerShortcut("ctrl+shift+g", {
+	pi.registerShortcut("ctrl+g", {
 		description: "Edit the prompt in $EDITOR in a pane beside Pi",
 		handler: async (ctx) => {
 			if (ctx.mode !== "tui") {

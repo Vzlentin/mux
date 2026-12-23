@@ -1,8 +1,8 @@
 /**
  * `/retrofork [<focus>]` forks this session into a new Claude in a pane beside it, where the retro skill runs.
  *
- * `ctrl+shift+g` opens the editor of the user on the prompt in a pane beside Claude, and clears the box. The box gets
- * the edited text when the editor exits with 0, else the prompt it had. A second `ctrl+shift+g` ends the wait and puts
+ * `ctrl+g` opens the editor of the user on the prompt in a pane beside Claude, and clears the box. The box gets
+ * the edited text when the editor exits with 0, else the prompt it had. A second `ctrl+g` ends the wait and puts
  * the prompt back. The prompt file then stays, for an editor that is still open.
  */
 import type { EngineInterface, Register } from "claude-code";
@@ -27,7 +27,7 @@ export const register: Register = (on) => {
   }));
 
   // A key hook has 50 ms to answer, so the edit runs on after it.
-  on("ui.key", { component: "Prompt", key: "g", ctrl: true, shift: true }, ($) => {
+  on("ui.key", { component: "Prompt", key: "g", ctrl: true }, ($) => {
     if (reclaim === undefined) {
       void sideprompt($).catch((error) => $.ui.toast(`Sideprompt: ${error}`));
     } else {
